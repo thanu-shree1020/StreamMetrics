@@ -1,6 +1,11 @@
 const jwt = require('jsonwebtoken');
 const db = require('../config/db');
 
+function getJwtSecret() {
+  if (!process.env.JWT_SECRET) throw new Error('JWT_SECRET is not configured.');
+  return process.env.JWT_SECRET;
+}
+
 // Authenticate user via JWT Bearer token
 async function authenticate(req, res, next) {
   try {
@@ -10,7 +15,7 @@ async function authenticate(req, res, next) {
     }
 
     const token = authHeader.split(' ')[1];
-    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'streammetrics_jwt_super_secure_key_2026_ott_analytics');
+    const decoded = jwt.verify(token, getJwtSecret());
 
     const [rows] = await db.query(
       'SELECT id, name, email, role, is_active, avatar FROM users WHERE id = ?',
@@ -42,7 +47,7 @@ async function optionalAuth(req, res, next) {
     const authHeader = req.headers.authorization;
     if (authHeader && authHeader.startsWith('Bearer ')) {
       const token = authHeader.split(' ')[1];
-      const decoded = jwt.verify(token, process.env.JWT_SECRET || 'streammetrics_jwt_super_secure_key_2026_ott_analytics');
+      const decoded = jwt.verify(token, getJwtSecret());
       const [rows] = await db.query(
         'SELECT id, name, email, role, is_active FROM users WHERE id = ? AND is_active = 1',
         [decoded.id]

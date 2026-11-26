@@ -518,7 +518,10 @@ async function deleteVideo(req, res) {
     ['full_video_path', 'preview_video_path', 'poster_path', 'thumbnail_path'].forEach(key => {
       const p = video[key];
       if (p && !p.includes('sample_bigbuckbunny')) {
-        const full = path.join(__dirname, '../../', p.startsWith('/') ? p.substring(1) : p);
+        const cleanPath = p.startsWith('/') ? p.substring(1) : p;
+        const full = process.env.VERCEL && cleanPath.startsWith('uploads/')
+          ? path.join('/tmp', 'streammetrics-uploads', cleanPath.substring('uploads/'.length))
+          : path.join(__dirname, '../../', cleanPath);
         if (fs.existsSync(full)) {
           try { fs.unlinkSync(full); } catch (e) {}
         }

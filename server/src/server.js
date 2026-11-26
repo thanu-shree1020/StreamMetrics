@@ -26,4 +26,10 @@ async function startServer() {
   });
 }
 
-startServer();
+// Vercel imports the Express app as a serverless handler. Only start a listener
+// when this file is run directly (local development or a traditional server).
+if (require.main === module) {
+  startServer();
+}
+
+module.exports = app;

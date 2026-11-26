@@ -2,7 +2,12 @@ const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
 
-const uploadsBase = path.join(__dirname, '../../uploads');
+// Vercel's deployed filesystem is read-only except for /tmp. This keeps the
+// function from failing during module load; files written here are temporary
+// and must not be treated as durable media storage.
+const uploadsBase = process.env.VERCEL
+  ? path.join('/tmp', 'streammetrics-uploads')
+  : path.join(__dirname, '../../uploads');
 
 // Ensure directories exist
 const uploadDirs = {

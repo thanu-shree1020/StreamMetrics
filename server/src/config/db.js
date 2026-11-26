@@ -4,12 +4,17 @@ const path = require('path');
 
 dotenv.config({ path: path.join(__dirname, '../../.env') });
 
+const sslEnabled = /^(1|true|yes)$/i.test(process.env.DB_SSL || 'false');
+
 const pool = mysql.createPool({
   host: process.env.DB_HOST || '127.0.0.1',
   port: parseInt(process.env.DB_PORT || '3306', 10),
   user: process.env.DB_USER || 'root',
   password: process.env.DB_PASSWORD || '',
   database: process.env.DB_NAME || 'streammetrics',
+  // TiDB Cloud requires encrypted connections. Set DB_SSL=true in deployment
+  // environment variables; mysql2 validates the server certificate by default.
+  ...(sslEnabled ? { ssl: { rejectUnauthorized: true } } : {}),
   waitForConnections: true,
   connectionLimit: 15,
   queueLimit: 0,
