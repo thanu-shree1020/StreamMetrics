@@ -106,7 +106,7 @@ DB_USER=root
 DB_PASSWORD=your_mysql_password
 DB_NAME=streammetrics
 
-JWT_SECRET=streammetrics_jwt_super_secure_key_2026_ott_analytics
+JWT_SECRET=replace_with_your_own_random_secret
 JWT_EXPIRES_IN=7d
 MAX_FILE_SIZE_MB=500
 ```
