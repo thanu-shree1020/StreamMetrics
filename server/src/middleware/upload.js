@@ -2,10 +2,9 @@ const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
 
-// Vercel's deployed filesystem is read-only except for /tmp. This keeps the
-// function from failing during module load; files written here are temporary
-// and must not be treated as durable media storage.
-const uploadsBase = process.env.VERCEL
+// Serverless deployed filesystems are read-only except for /tmp. Files written
+// here are temporary and must not be treated as durable media storage.
+const uploadsBase = (process.env.VERCEL || process.env.NETLIFY)
   ? path.join('/tmp', 'streammetrics-uploads')
   : path.join(__dirname, '../../uploads');
 

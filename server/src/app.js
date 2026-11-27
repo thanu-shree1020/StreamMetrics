@@ -3,7 +3,7 @@ const cors = require('cors');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 const path = require('path');
-const uploadsBase = process.env.VERCEL
+const uploadsBase = (process.env.VERCEL || process.env.NETLIFY)
   ? path.join('/tmp', 'streammetrics-uploads')
   : path.join(__dirname, '../uploads');
 
@@ -28,7 +28,7 @@ const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
   .map(origin => origin.trim())
   .filter(Boolean);
 
-app.use(cors({
+const corsOptions = {
   origin(origin, callback) {
     // Allow server-to-server and same-origin requests without an Origin header.
     if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
@@ -37,7 +37,17 @@ app.use(cors({
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization', 'Range']
-}));
+};
+
+app.use((req, res, next) => {
+  const forwardedProtocol = req.get('x-forwarded-proto');
+  const protocol = (forwardedProtocol || req.protocol).split(',')[0].trim();
+  const requestOrigin = `${protocol}://${req.get('host')}`;
+
+  // Same-origin Netlify requests do not need to be listed in CLIENT_URL.
+  if (req.get('Origin') === requestOrigin) return next();
+  return cors(corsOptions)(req, res, next);
+});
 
 // Express body parsers
 app.use(express.json({ limit: '50mb' }));

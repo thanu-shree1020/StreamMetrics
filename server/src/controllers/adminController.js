@@ -519,7 +519,7 @@ async function deleteVideo(req, res) {
       const p = video[key];
       if (p && !p.includes('sample_bigbuckbunny')) {
         const cleanPath = p.startsWith('/') ? p.substring(1) : p;
-        const full = process.env.VERCEL && cleanPath.startsWith('uploads/')
+        const full = (process.env.VERCEL || process.env.NETLIFY) && cleanPath.startsWith('uploads/')
           ? path.join('/tmp', 'streammetrics-uploads', cleanPath.substring('uploads/'.length))
           : path.join(__dirname, '../../', cleanPath);
         if (fs.existsSync(full)) {

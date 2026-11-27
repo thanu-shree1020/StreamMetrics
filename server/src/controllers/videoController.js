@@ -8,7 +8,7 @@ function resolveFilePath(relativePath) {
   // If starts with /uploads/
   const cleanPath = relativePath.startsWith('/') ? relativePath.substring(1) : relativePath;
   const uploadsPrefix = 'uploads/';
-  const fullPath = process.env.VERCEL && cleanPath.startsWith(uploadsPrefix)
+  const fullPath = (process.env.VERCEL || process.env.NETLIFY) && cleanPath.startsWith(uploadsPrefix)
     ? path.join('/tmp', 'streammetrics-uploads', cleanPath.substring(uploadsPrefix.length))
     : path.join(__dirname, '../../', cleanPath);
   return fs.existsSync(fullPath) ? fullPath : null;
